@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balaclava Search</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: radial-gradient(circle at top center, #3d1d0c 0%, #1c1917 55%, #121110 100%); color: #ffffff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .tab-bar { display: flex; align-items: center; background-color: #12100e; padding: 6px 10px 0 10px; gap: 6px; border-bottom: 1px solid #2c1e16; overflow-x: auto; scrollbar-width: none; }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab { display: flex; align-items: center; justify-content: space-between; background: #1c1816; color: #9e938d; padding: 7px 12px; border-radius: 10px 10px 0 0; font-size: 12px; font-weight: 600; min-width: 125px; max-width: 190px; cursor: pointer; border: 1px solid #2c1e16; border-bottom: none; user-select: none; }
+    .tab:hover { background: #26201d; color: #e5dcd7; }
+    .tab.active { background: #181513; color: #ffffff; border-color: #4a2e1f; box-shadow: inset 0 2px 0 #f97316; }
+    .tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px; }
+    .tab-close { background: none; border: none; color: #8c807a; font-size: 14px; line-height: 1; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .tab-close:hover { background: #432210; color: #fb923c; }
+    .new-tab-btn { background: #221e1c; border: 1px solid #3c291e; color: #fb923c; width: 26px; height: 26px; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; flex-shrink: 0; }
+    .new-tab-btn:hover { background: #362216; border-color: #ea580c; }
+    .navbar { display: flex; align-items: center; justify-content: space-between; background-color: #181513; padding: 8px 16px; border-bottom: 1px solid #3a271d; gap: 12px; z-index: 10; }
+    .nav-left { display: flex; align-items: center; gap: 10px; }
+    .brand { font-weight: 800; font-size: 15px; letter-spacing: 1px; color: #ffffff; cursor: pointer; white-space: nowrap; }
+    .brand span { font-size: 11px; background: #432210; color: #fb923c; padding: 2px 6px; border-radius: 4px; margin-left: 4px; font-weight: 700; border: 1px solid #6b3416; }
+    .browser-controls { display: flex; gap: 4px; }
+    .ctrl-btn { background: #24201e; border: 1px solid #3c291e; color: #d6cec9; width: 30px; height: 30px; border-radius: 8px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .ctrl-btn:hover { background: #362216; color: #fb923c; border-color: #ea580c; }
+    .top-search-wrap { display: flex; flex: 1; max-width: 650px; background: #24201e; border: 1px solid #4a2e1f; border-radius: 20px; padding: 4px 6px 4px 14px; align-items: center; }
+    .top-search-wrap:focus-within { border-color: #f97316; }
+    .top-search-wrap input { flex: 1; background: transparent; border: none; color: white; font-size: 13px; outline: none; padding: 4px 6px; }
+    .top-search-wrap button { background: #ea580c; color: white; border: none; border-radius: 14px; padding: 5px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .nav-links { display: flex; gap: 12px; }
+    .nav-links button { background: none; border: none; color: #b8aea8; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .nav-links button:hover { color: #fb923c; }
+    .workspace { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .home-screen { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 580px; padding: 20px; text-align: center; }
+    .logo-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 6px; }
+    .logo-title { font-size: 44px; font-weight: 900; letter-spacing: 3px; background: linear-gradient(90deg, #ffedd5, #fb923c, #ea580c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .logo-img { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; border: 1px solid #4a2e1f; }
+    .subtitle { color: #a89f99; font-size: 13px; margin-bottom: 26px; }
+    .main-search-box { display: flex; width: 100%; background: #221e1c; border: 1px solid #4a2e1f; border-radius: 30px; padding: 6px 8px 6px 18px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55); }
+    .main-search-box:focus-within { border-color: #f97316; }
+    .engine-badge { display: flex; align-items: center; justify-content: center; font-weight: 800; color: #f97316; margin-right: 10px; font-size: 15px; user-select: none; }
+    .main-search-box input { flex: 1; background: transparent; border: none; color: #ffffff; font-size: 15px; outline: none; }
+    .main-search-box button { background: linear-gradient(135deg, #f97316, #c2410c); color: #ffffff; border: none; border-radius: 24px; padding: 10px 22px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .shortcuts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+    .shortcut-btn { background: #221e1c; border: 1px solid #3c291e; color: #d6cec9; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .shortcut-btn:hover { background: #362216; color: #ffffff; border-color: #ea580c; }
+    .connecting-overlay { display: none; position: absolute; inset: 0; background: #171412; flex-direction: column; align-items: center; justify-content: center; z-index: 5; }
+    .spinner { width: 34px; height: 34px; border: 3px solid #362419; border-top-color: #f97316; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .connecting-text { color: #d6cec9; font-size: 14px; letter-spacing: 0.5px; }
+    .frames-container { display: none; width: 100%; height: 100%; position: relative; }
+    .tab-frame { display: none; width: 100%; height: 100%; border: none; background: #ffffff; }
+    .tab-frame.active { display: block; }
+    .footer { text-align: center; padding: 10px; font-size: 12px; color: #7d736d; background: rgba(18, 17, 16, 0.8); }
+  </style>
+</head>
+<body>
+  <div class="tab-bar" id="tabBar">
+    <button class="new-tab-btn" id="newTabBtn" title="New Tab" onclick="createTab()">+</button>
+  </div>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="brand" onclick="goHome()">BALACLAVA <span>SEARCH</span></div>
+      <div class="browser-controls">
+        <button class="ctrl-btn" title="Home" onclick="goHome()">&#8962;</button>
+        <button class="ctrl-btn" title="Reload" onclick="reloadFrame()">&#8635;</button>
+      </div>
+    </div>
+    <div class="top-search-wrap" id="topSearchWrap">
+      <input type="text" id="topInput" placeholder="Search or enter a URL..." />
+      <button onclick="launchFromTop()">Go</button>
+    </div>
+    <div class="nav-links">
+      <button onclick="goHome()">Home</button>
+      <button onclick="openShortcut('https://youtube.com')">Watch</button>
+      <button onclick="openShortcut('https://duckduckgo.com')">Search</button>
+    </div>
+  </div>
+  <div class="workspace">
+    <div class="home-screen" id="homeScreen">
+      <div class="logo-row">
+        <div class="logo-title">BALACLAVA</div>
+        <img id="brand-logo" class="logo-img" src="https://gstatic.com" alt="Balaclava Unblocked Games logo" referrerpolicy="no-referrer" />
+      </div>
+      <div class="subtitle">Balaclava Search Engine &bull; Custom Unblocked Portal</div>
+      <div class="main-search-box">
+        <div class="engine-badge">B</div>
+        <input type="text" id="mainInput" placeholder="Search or enter a URL..." />
+        <button onclick="launchFromMain()">Go</button>
+      </div>
+      <div class="shortcuts">
+        <button class="shortcut-btn" onclick="openShortcut('https://youtube.com')">YouTube</button>
+        <button class="shortcut-btn" onclick="openShortcut('https://duckduckgo.com')">Google</button>
+        <button class="shortcut-btn" onclick="openShortcut('https://github.com')">GitHub</button>
+        <button class="shortcut-btn" onclick="openShortcut('https://tiktok.com')">TikTok</button>
+        <button class="shortcut-btn" onclick="openShortcut('https://reddit.com')">Reddit</button>
+      </div>
+    </div>
+    <div class="connecting-overlay" id="connectingOverlay">
+      <div class="spinner"></div>
+      <div class="connecting-text">Connecting…</div>
+    </div>
+    <div class="frames-container" id="framesContainer"></div>
+  </div>
+  <div class="footer" id="footerBar">Balaclava Unblocked Games &bull; Powered by Cloudflare</div>
+  <script>
+    const WORKER_URL = "https://workers.dev";
+    const tabBar = document.getElementById("tabBar");
+    const newTabBtn = document.getElementById("newTabBtn");
+    const framesContainer = document.getElementById("framesContainer");
+    const homeScreen = document.getElementById("homeScreen");
+    const connectingOverlay = document.getElementById("connectingOverlay");
+    const footerBar = document.getElementById("footerBar");
+    const mainInput = document.getElementById("mainInput");
+    const topInput = document.getElementById("topInput");
+    let tabs = [], activeTabId = null, tabCounter = 0;
+
+    function createTab() {
+      tabCounter++;
+      const id = "tab-" + tabCounter;
+      const iframe = document.createElement("iframe");
+      iframe.className = "tab-frame";
+      iframe.allowFullscreen = true;
+      framesContainer.appendChild(iframe);
+      tabs.push({ id: id, title: "New Tab", query: "", isHome: true, iframe: iframe });
+      switchTab(id);
+    }
+
+    function switchTab(id) {
+      activeTabId = id;
+      const current = tabs.find((t) => t.id === id);
+      if (!current) return;
+      tabs.forEach((t) => t.iframe.classList.toggle("active", t.id === id));
+      mainInput.value = current.query;
+      topInput.value = current.query;
+      connectingOverlay.style.display = "none";
+      if (current.isHome) {
+        framesContainer.style.display = "none";
+        homeScreen.style.display = "flex";
+        footerBar.style.display = "block";
+      } else {
+        homeScreen.style.display = "none";
+        footerBar.style.display = "none";
+        framesContainer.style.display = "block";
+      }
+      renderTabs();
+    }
+
+    function closeTab(e, id) {
+      e.stopPropagation();
+      const index = tabs.findIndex((t) => t.id === id);
+      if (index === -1) return;
+      tabs[index].iframe.remove();
+      tabs.splice(index, 1);
+      if (tabs.length === 0) { createTab(); return; }
+      if (activeTabId === id) { switchTab(tabs[Math.max(0, index - 1)].id); } else { renderTabs(); }
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".tab").forEach((el) => el.remove());
+      tabs.forEach((t) => {
+        const tabEl = document.createElement("div");
+        tabEl.className = "tab" + (t.id === activeTabId ? " active" : "");
+        tabEl.onclick = () => switchTab(t.id);
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "tab-title";
+        titleSpan.textContent = t.title;
+        const closeBtn = document.createElement("button");
+        closeBtn.className = "tab-close";
+        closeBtn.innerHTML = "&times;";
+        closeBtn.onclick = (e) => closeTab(e, t.id);
+        tabEl.appendChild(titleSpan);
+        tabEl.appendChild(closeBtn);
+        tabBar.insertBefore(tabEl, newTabBtn);
+      });
+    }
+
+    function getTabLabel(raw) {
+      if (raw.includes("youtube.com") || raw.includes("youtu.be")) return "YouTube";
+      if (raw.includes("duckduckgo.com")) return "Search";
+      try {
+        const clean = raw.startsWith("http") ? raw : "https://" + raw;
+        if (clean.includes(".") && !clean.includes(" ")) return new URL(clean).hostname.replace("www.", "");
+      } catch (err) {}
+      return raw.length > 16 ? raw.slice(0, 16) + "…" : raw;
+    }
+
+    function goHome() {
+      const current = tabs.find((t) => t.id === activeTabId);
+      if (!current) return;
+      current.isHome = true; current.query = ""; current.title = "New Tab"; current.iframe.src = "about:blank";
+      switchTab(current.id);
+    }
+
+    function reloadFrame() {
+      const current = tabs.find((t) => t.id === activeTabId);
+      if (current && !current.isHome && current.query) loadTarget(current.query);
+    }
+
+    function openShortcut(url) { loadTarget(url); }
+    function launchFromMain() { loadTarget(mainInput.value); }
+    function launchFromTop() { loadTarget(topInput.value); }
+
+    function loadTarget(rawInput) {
+      let query = rawInput.trim();
+      if (!query) return;
+      const current = tabs.find((t) => t.id === activeTabId);
+      if (!current) return;
+      current.query = query; current.isHome = false; current.title = getTabLabel(query);
+      mainInput.value = query; topInput.value = query;
+      homeScreen.style.display = "none"; footerBar.style.display = "none";
+      framesContainer.style.display = "block"; connectingOverlay.style.display = "flex";
+      renderTabs();
+      current.iframe.onload = () => { connectingOverlay.style.display = "none"; };
+      setTimeout(() => { connectingOverlay.style.display = "none"; }, 3500);
+      const ytMatch = query.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) { current.iframe.src = "https://youtube.com" + ytMatch[1] + "?autoplay=1"; return; }
+      if (query.includes("https://youtube.com")) { current.iframe.src = query; return; }
+      if (!query.startsWith("http://") && !query.startsWith("https://")) {
+        if (query.includes(".") && !query.includes(" ")) { query = "https://" + query; }
+        else { query = "https://duckduckgo.com" + encodeURIComponent(query); }
+      }
+      current.iframe.src = WORKER_URL + "?url=" + encodeURIComponent(query);
+    }
+
+    mainInput.addEventListener("keypress", (e) => { if (e.key === "Enter") launchFromMain(); });
+    topInput.addEventListener("keypress", (e) => { if (e.key === "Enter") launchFromTop(); });
+    createTab();
+  </script>
+    <script>
+    const WORKER_URL = "https://balaclava-search-engine.arturkigaming.workers.dev/";
+</body>
+</html>
